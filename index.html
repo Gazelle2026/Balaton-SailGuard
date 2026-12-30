@@ -3,53 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Balaton 1500m Figyelmeztető</title>
+  <title>Balaton 1500m Figyelmeztető (v3)</title>
   <style>
     :root {
-      --bg: #0b1320;
-      --card: #132033;
-      --card-2: #182840;
-      --text: #eef4fb;
-      --muted: #9eb0c7;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --water: #0ea5e9;
-      --border: rgba(255,255,255,0.12);
+      --bg: #0b1320; --card: #132033; --card-2: #182840; --text: #eef4fb;
+      --muted: #9eb0c7; --ok: #22c55e; --warn: #f59e0b; --danger: #ef4444;
+      --water: #0ea5e9; --border: rgba(255,255,255,0.12);
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 16px;
-    }
-    .app { max-width: 720px; margin: 0 auto; display: grid; gap: 12px; }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    h1 { font-size: 1.15rem; margin: 0; display: flex; align-items: center; gap: 8px; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-    }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 16px; }
+    .app { max-width: 780px; margin: 0 auto; display: grid; gap: 12px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    h1 { font-size: 1.2rem; margin: 0; display: flex; align-items: center; gap: 8px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
     .status-card { border-left: 6px solid var(--ok); }
     .status-card.warn { border-left-color: var(--warn); }
     .status-card.danger { border-left-color: var(--danger); }
-    .dist { font-size: 2.2rem; font-weight: 800; line-height: 1.1; }
+    .dist { font-size: 2.3rem; font-weight: 800; line-height: 1.1; }
     .muted { color: var(--muted); font-size: 0.9rem; }
     .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
-    button, input {
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--text);
-      padding: 9px 12px;
-      font-size: 0.92rem;
-    }
+    button, input { border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); padding: 9px 12px; font-size: 0.92rem; }
     button { cursor: pointer; font-weight: 600; }
-    button:active { transform: scale(0.98); }
     button.primary { background: var(--water); color: #05131d; border: none; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -58,21 +32,22 @@
     svg { width: 100%; height: auto; display: block; background: #0d1a2b; border-radius: 10px; }
     .pill { display: inline-block; padding: 4px 9px; border-radius: 999px; font-size: 0.82rem; background: rgba(255,255,255,0.08); }
     .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+    .badge { font-size: 0.75rem; padding: 2px 7px; border-radius: 6px; background: rgba(14,165,233,0.2); color: #7dd3fc; }
   </style>
 </head>
 <body>
   <div class="app">
     <div class="top">
-      <h1>⛵ Balaton 1500m Figyelmeztető</h1>
+      <h1>⛵ Balaton 1500m Figyelmeztető <span class="badge">v3 • GeoJSON szakaszmodell</span></h1>
       <button id="soundBtn" type="button">🔊 Hang: BE</button>
     </div>
-
     <div id="statusCard" class="card status-card">
       <div class="dist"><span id="distVal">—</span> m</div>
       <div id="statusText" class="muted" style="margin-top:4px;">Várakozás GPS-re vagy kézi tesztkoordinátára…</div>
       <div class="row">
         <span class="pill">Medence: <strong id="basinVal">—</strong></span>
         <span class="pill">Limit: <strong id="limitVal">1500</strong> m</span>
+        <span class="pill">Hiszterézis: <strong id="hystVal">80</strong> m</span>
         <span class="pill">Pontosság: <strong id="accVal">—</strong> m</span>
       </div>
       <div id="errBox" class="err"></div>
@@ -81,32 +56,27 @@
         <button id="stopBtn" type="button">Leállítás</button>
       </div>
     </div>
-
     <div class="card">
-      <svg viewBox="0 0 600 180" aria-label="Balaton sematikus vázlat">
-        <line x1="205" y1="0" x2="205" y2="180" stroke="#64748b" stroke-dasharray="5 5" />
-        <line x1="405" y1="0" x2="405" y2="180" stroke="#64748b" stroke-dasharray="5 5" />
-        <!-- Sematikus kontúr -->
-        <path
-          d="M45,132 L115,112 L195,94 L275,84 L322,78 L345,62 L370,64 L390,82 L475,56 L552,26 L562,42 L495,88 L415,114 L330,118 L220,126 L120,145 L55,150 Z"
-          fill="rgba(14,165,233,0.22)"
-          stroke="#38bdf8"
-          stroke-width="2.5"
-        />
-        <text x="110" y="22" fill="#9eb0c7" font-size="11" text-anchor="middle">Nyugati</text>
-        <text x="305" y="22" fill="#9eb0c7" font-size="11" text-anchor="middle">Középső</text>
-        <text x="500" y="22" fill="#9eb0c7" font-size="11" text-anchor="middle">Keleti</text>
-        <circle id="boatDot" cx="300" cy="100" r="6" fill="#ffffff" stroke="#0b1320" stroke-width="2" />
+      <svg id="mapSvg" viewBox="0 0 600 220" aria-label="Balaton partvonal-poligon vázlat">
+        <line x1="205" y1="0" x2="205" y2="220" stroke="#475569" stroke-dasharray="5 5" />
+        <line x1="405" y1="0" x2="405" y2="220" stroke="#475569" stroke-dasharray="5 5" />
+        <text x="105" y="20" fill="#9eb0c7" font-size="11" text-anchor="middle">Nyugati</text>
+        <text x="305" y="20" fill="#9eb0c7" font-size="11" text-anchor="middle">Középső</text>
+        <text x="500" y="20" fill="#9eb0c7" font-size="11" text-anchor="middle">Keleti</text>
+        <polygon id="lakePoly" fill="rgba(14,165,233,0.22)" stroke="#38bdf8" stroke-width="2" />
+        <line id="distLine" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 3" visibility="hidden" />
+        <circle id="shoreDot" r="4" fill="#f59e0b" visibility="hidden" />
+        <circle id="boatDot" cx="300" cy="110" r="6" fill="#ffffff" stroke="#0b1320" stroke-width="2" />
       </svg>
       <div class="legend">
-        <span>● Fehér pont: becsült hajópozíció</span>
+        <span>● Fehér pont: hajópozíció (simított)</span>
+        <span>● Sárga pont/vonal: legközelebbi partvonal-szakasz</span>
         <span>--- Medencehatárok (tájékoztató)</span>
       </div>
       <div class="muted" style="margin-top:6px;">
-        Megjegyzés: ez a vázlat szemléltető jellegű. A távolságbecslés egy beépített, egyszerűsített part-referenciapont-listára épül, nem hivatalos hajózási térképre.
+        A távolság pont–szakasz (GeoJSON poligon) számítással, 3 pontos mozgóátlaggal és hiszterézissel készül.
       </div>
     </div>
-
     <div class="card">
       <div class="row" style="margin-top:0; justify-content:space-between;">
         <strong>Viharjelzés medencénként</strong>
@@ -118,164 +88,109 @@
         <button class="basin-btn" data-basin="Keleti" type="button">Keleti</button>
       </div>
     </div>
-
     <div class="card">
-      <strong>Kézi tesztkoordináta (helyi fájlból / szárazföldön való próbához)</strong>
+      <strong>Kézi tesztkoordináta</strong>
       <div class="grid-2" style="margin-top:8px;">
-        <input id="latInput" type="number" step="0.0001" value="46.8300" placeholder="Szélesség (lat)" />
-        <input id="lonInput" type="number" step="0.0001" value="17.7300" placeholder="Hosszúság (lon)" />
+        <input id="latInput" type="number" step="0.0001" value="46.8450" />
+        <input id="lonInput" type="number" step="0.0001" value="17.7300" />
       </div>
       <div class="row">
         <button id="testBtn" type="button">Tesztkoordináta alkalmazása</button>
-        <label class="muted" style="display:flex;align-items:center;gap:6px;">
-          Limit (m):
-          <input id="limitInput" type="number" step="100" value="1500" style="width:95px;" />
-        </label>
+        <label class="muted">Limit (m): <input id="limitInput" type="number" step="100" value="1500" style="width:95px;" /></label>
+        <label class="muted">Hiszterézis (m): <input id="hystInput" type="number" step="10" value="80" style="width:80px;" /></label>
       </div>
     </div>
   </div>
-
   <script>
-    const LIMIT_DEFAULT = 1500;
-    let watchId = null;
-    let soundOn = true;
-    let lastBeep = 0;
-
-    const el = (id) => document.getElementById(id);
-
-    function haversineM(lat1, lon1, lat2, lon2) {
-      const R = 6371000;
-      const toRad = (d) => (d * Math.PI) / 180;
-      const dLat = toRad(lat2 - lat1);
-      const dLon = toRad(lon2 - lon1);
-      const a =
-        Math.sin(dLat / 2) ** 2 +
-        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    }
-
-    // Sűrített, közelítő part-referenciapontok (északi és déli part)
-    const shoreRefs = [
-      // Északi part
-      [46.753, 17.245], [46.768, 17.310], [46.788, 17.380], [46.805, 17.450],
-      [46.828, 17.520], [46.855, 17.600], [46.885, 17.670], [46.910, 17.730],
-      [46.935, 17.810], [46.960, 17.890], [46.995, 17.970], [47.030, 18.050],
-      [47.065, 18.100], [47.090, 18.140],
-      // Déli part
-      [47.020, 18.130], [46.970, 18.100], [46.910, 18.040], [46.870, 17.970],
-      [46.820, 17.880], [46.780, 17.780], [46.745, 17.700], [46.720, 17.630],
-      [46.700, 17.530], [46.685, 17.440], [46.680, 17.360], [46.705, 17.290]
+    let watchId = null, soundOn = true, lastBeep = 0, alarmActive = false;
+    const recentDists = [], el = (id) => document.getElementById(id);
+    const shoreCoords = [
+      [17.245, 46.753], [17.270, 46.762], [17.310, 46.768], [17.350, 46.779], [17.380, 46.788],
+      [17.420, 46.798], [17.450, 46.805], [17.490, 46.818], [17.520, 46.828], [17.560, 46.842],
+      [17.600, 46.855], [17.640, 46.872], [17.670, 46.885], [17.710, 46.900], [17.730, 46.910],
+      [17.770, 46.922], [17.810, 46.935], [17.845, 46.942], [17.868, 46.922], [17.888, 46.902],
+      [17.905, 46.918], [17.895, 46.948], [17.890, 46.960], [17.930, 46.978], [17.970, 46.995],
+      [18.015, 47.015], [18.050, 47.030], [18.080, 47.052], [18.100, 47.065], [18.140, 47.090],
+      [18.152, 47.065], [18.130, 47.020], [18.100, 46.970], [18.070, 46.935], [18.040, 46.910],
+      [17.995, 46.885], [17.970, 46.870], [17.925, 46.860], [17.885, 46.878], [17.880, 46.820],
+      [17.830, 46.800], [17.780, 46.780], [17.740, 46.762], [17.700, 46.745], [17.660, 46.730],
+      [17.630, 46.720], [17.580, 46.708], [17.530, 46.700], [17.480, 46.692], [17.440, 46.685],
+      [17.395, 46.682], [17.360, 46.680], [17.315, 46.692], [17.290, 46.705], [17.260, 46.728], [17.245, 46.753]
     ];
+const minLon = 17.20, maxLon = 18.20, minLat = 46.66, maxLat = 47.12, svgW = 600, svgH = 220, padX = 35, padY = 25;
+    const toSvg = (lon, lat) => [
+      padX + ((lon - minLon) / (maxLon - minLon)) * (svgW - 2 * padX),
+      svgH - padY - ((lat - minLat) / (maxLat - minLat)) * (svgH - 2 * padY)
+    ];
+    el("lakePoly").setAttribute("points", shoreCoords.map(([lon, lat]) => toSvg(lon, lat).map((v) => v.toFixed(1)).join(",")).join(" "));
 
-    function approxDistToShoreM(lat, lon) {
-      let minD = Infinity;
-      for (const [sLat, sLon] of shoreRefs) {
-        const d = haversineM(lat, lon, sLat, sLon);
-        if (d < minD) minD = d;
+    function closestPointOnShore(lat, lon) {
+      const R = 6371000, cosLat = Math.cos((lat * Math.PI) / 180);
+      const toXY = (lo, la) => [((lo - lon) * Math.PI) / 180 * R * cosLat, ((la - lat) * Math.PI) / 180 * R];
+      let bestDist = Infinity, bestLon = shoreCoords[0][0], bestLat = shoreCoords[0][1];
+      for (let i = 0; i < shoreCoords.length - 1; i++) {
+        const [lon1, lat1] = shoreCoords[i], [lon2, lat2] = shoreCoords[i + 1];
+        const [x1, y1] = toXY(lon1, lat1), [x2, y2] = toXY(lon2, lat2);
+        const dx = x2 - x1, dy = y2 - y1, lenSq = dx * dx + dy * dy;
+        const t = Math.max(0, Math.min(1, lenSq === 0 ? 0 : -(x1 * dx + y1 * dy) / lenSq));
+        const d = Math.hypot(x1 + t * dx, y1 + t * dy);
+        if (d < bestDist) { bestDist = d; bestLon = lon1 + t * (lon2 - lon1); bestLat = lat1 + t * (lat2 - lat1); }
       }
-      return Math.round(minD);
+      return { dist: bestDist, lon: bestLon, lat: bestLat };
     }
-
-    function detectBasin(lon) {
-      if (lon < 17.55) return "Nyugati";
-      if (lon < 17.92) return "Középső";
-      return "Keleti";
-    }
-
+    const detectBasin = (lon) => (lon < 17.55 ? "Nyugati" : lon < 17.90 ? "Középső" : "Keleti");
     function beep() {
-      if (!soundOn) return;
-      const now = Date.now();
-      if (now - lastBeep < 4000) return;
-      lastBeep = now;
+      if (!soundOn || Date.now() - lastBeep < 4000) return;
+      lastBeep = Date.now();
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = ctx.createOscillator();
-        osc.type = "triangle";
-        osc.frequency.value = 880;
-        osc.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.25);
+        osc.type = "triangle"; osc.frequency.value = 880; osc.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.25);
       } catch (_) {}
     }
-
     function updatePosition(lat, lon, acc = null) {
-      const limit = Math.max(100, Number(el("limitInput").value) || LIMIT_DEFAULT);
-      el("limitVal").textContent = limit;
-
-      const dist = approxDistToShoreM(lat, lon);
+      const limit = Math.max(100, Number(el("limitInput").value) || 1500);
+      const hyst = Math.max(0, Number(el("hystInput").value) || 80);
+      el("limitVal").textContent = limit; el("hystVal").textContent = hyst;
+      const nearest = closestPointOnShore(lat, lon);
+      recentDists.push(nearest.dist); if (recentDists.length > 3) recentDists.shift();
+      const smoothDist = Math.round(recentDists.reduce((a, b) => a + b, 0) / recentDists.length);
       const basin = detectBasin(lon);
-
-      el("distVal").textContent = dist;
-      el("basinVal").textContent = basin;
-      el("accVal").textContent = acc !== null ? Math.round(acc) : "kézi";
-      el("errBox").textContent = "";
-
-      document.querySelectorAll(".basin-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.basin === basin);
-      });
-
-      const card = el("statusCard");
-      card.classList.remove("warn", "danger");
-
-      if (dist > limit) {
-        card.classList.add("danger");
-        el("statusText").textContent = `RIASZTÁS: Túllépted a ${limit} m-es határt! (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
-        beep();
-      } else if (dist > limit * 0.8) {
-        card.classList.add("warn");
-        el("statusText").textContent = `Közel a határhoz (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
-      } else {
-        el("statusText").textContent = `Biztonságos sávban (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
-      }
-
-      const x = Math.max(55, Math.min(550, ((lon - 17.2) / (18.2 - 17.2)) * 495 + 55));
-      const y = Math.max(30, Math.min(148, 148 - ((lat - 46.66) / (47.14 - 46.66)) * 118));
-      el("boatDot").setAttribute("cx", x.toFixed(1));
-      el("boatDot").setAttribute("cy", y.toFixed(1));
+      el("distVal").textContent = smoothDist; el("basinVal").textContent = basin;
+      el("accVal").textContent = acc !== null ? Math.round(acc) : "kézi"; el("errBox").textContent = "";
+      document.querySelectorAll(".basin-btn").forEach((b) => b.classList.toggle("active", b.dataset.basin === basin));
+      if (smoothDist > limit) alarmActive = true; else if (smoothDist < limit - hyst) alarmActive = false;
+      const card = el("statusCard"); card.classList.remove("warn", "danger");
+      if (alarmActive) { card.classList.add("danger"); el("statusText").textContent = `RIASZTÁS: Túllépted a ${limit} m-es határt! (${lat.toFixed(4)}, ${lon.toFixed(4)})`; beep(); }
+      else if (smoothDist > limit * 0.8) { card.classList.add("warn"); el("statusText").textContent = `Közel a határhoz (${lat.toFixed(4)}, ${lon.toFixed(4)})`; }
+      else { el("statusText").textContent = `Biztonságos sávban (${lat.toFixed(4)}, ${lon.toFixed(4)})`; }
+      const [bx, by] = toSvg(lon, lat), [sx, sy] = toSvg(nearest.lon, nearest.lat);
+      el("boatDot").setAttribute("cx", bx.toFixed(1)); el("boatDot").setAttribute("cy", by.toFixed(1));
+      el("shoreDot").setAttribute("cx", sx.toFixed(1)); el("shoreDot").setAttribute("cy", sy.toFixed(1)); el("shoreDot").setAttribute("visibility", "visible");
+      el("distLine").setAttribute("x1", bx.toFixed(1)); el("distLine").setAttribute("y1", by.toFixed(1));
+      el("distLine").setAttribute("x2", sx.toFixed(1)); el("distLine").setAttribute("y2", sy.toFixed(1)); el("distLine").setAttribute("visibility", "visible");
     }
-
     function startGps() {
       el("errBox").textContent = "";
-      if (!("geolocation" in navigator)) {
-        el("errBox").textContent = "A böngésző nem támogatja a Geolocation API-t.";
-        return;
-      }
-      if (!window.isSecureContext) {
-        el("errBox").textContent =
-          "Nem biztonságos környezet (content:// / file:// / HTTP). A valós GPS-hez HTTPS-tárhely vagy localhost kell; addig használd a kézi tesztkoordinátát.";
-      }
+      if (!("geolocation" in navigator)) { el("errBox").textContent = "A böngésző nem támogatja a Geolocation API-t."; return; }
+      if (!window.isSecureContext) el("errBox").textContent = "Nem biztonságos környezet. Használj HTTPS-t vagy localhostot.";
       stopGps();
       watchId = navigator.geolocation.watchPosition(
         (pos) => updatePosition(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy),
-        (err) => {
-          el("errBox").textContent = `GPS hiba (${err.code}): ${err.message}`;
-        },
+        (err) => { el("errBox").textContent = `GPS hiba (${err.code}): ${err.message}`; },
         { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 }
       );
     }
-
-    function stopGps() {
-      if (watchId !== null) {
-        navigator.geolocation.clearWatch(watchId);
-        watchId = null;
-      }
-    }
-
+    function stopGps() { if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; } }
     el("gpsBtn").addEventListener("click", startGps);
     el("stopBtn").addEventListener("click", stopGps);
-    el("testBtn").addEventListener("click", () => {
-      updatePosition(Number(el("latInput").value), Number(el("lonInput").value), null);
-    });
-    el("soundBtn").addEventListener("click", () => {
-      soundOn = !soundOn;
-      el("soundBtn").textContent = soundOn ? "🔊 Hang: BE" : "🔇 Hang: KI";
-    });
-    document.querySelectorAll(".basin-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        el("basinVal").textContent = btn.dataset.basin;
-        document.querySelectorAll(".basin-btn").forEach((b) => b.classList.toggle("active", b === btn));
-      });
-    });
+    el("testBtn").addEventListener("click", () => updatePosition(Number(el("latInput").value), Number(el("lonInput").value), null));
+    el("soundBtn").addEventListener("click", () => { soundOn = !soundOn; el("soundBtn").textContent = soundOn ? "🔊 Hang: BE" : "🔇 Hang: KI"; });
+    document.querySelectorAll(".basin-btn").forEach((btn) => btn.addEventListener("click", () => {
+      el("basinVal").textContent = btn.dataset.basin;
+      document.querySelectorAll(".basin-btn").forEach((b) => b.classList.toggle("active", b === btn));
+    }));
   </script>
 </body>
 </html>
