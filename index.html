@@ -98,7 +98,8 @@
         <button id="testBtn" type="button">Tesztkoordináta alkalmazása</button>
         <label class="muted">Limit (m): <input id="limitInput" type="number" step="100" value="1500" style="width:95px;" /></label>
         <label class="muted">Hiszterézis (m): <input id="hystInput" type="number" step="10" value="80" style="width:80px;" /></label>
-      </div>
+        <label class="muted">Max pontosság (m): <input id="accLimitInput" type="number" step="50" value="500" style="width:90px;" /></label>
+/div>
     </div>
   </div>
   <script>
@@ -154,6 +155,17 @@ const minLon = 17.20, maxLon = 18.20, minLat = 46.66, maxLat = 47.12, svgW = 600
       const hyst = Math.max(0, Number(el("hystInput").value) || 80);
       el("limitVal").textContent = limit; el("hystVal").textContent = hyst;
       const nearest = closestPointOnShore(lat, lon);
+      const maxAcc = Math.max(50, Number(el("accLimitInput")?.value) || 500);
+el("accVal").textContent = acc !== null ? Math.round(acc) : "kézi";
+if (acc !== null && acc > maxAcc) {
+  alarmActive = false;
+  el("statusCard").classList.remove("warn", "danger");
+  el("statusText").textContent = `Gyenge GPS-pontosság (${Math.round(acc)} m > ${maxAcc} m) – riasztás szünetel`;
+  el("errBox").textContent = "A mérés túl pontatlan (pl. IP/beltéri pozíció), ezért nem frissült a határriasztás.";
+  el("distLine")?.setAttribute("visibility", "hidden");
+  el("shoreDot")?.setAttribute("visibility", "hidden");
+  return;
+}
       recentDists.push(nearest.dist); if (recentDists.length > 3) recentDists.shift();
       const smoothDist = Math.round(recentDists.reduce((a, b) => a + b, 0) / recentDists.length);
       const basin = detectBasin(lon);
