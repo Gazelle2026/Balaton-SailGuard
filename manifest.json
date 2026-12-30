@@ -1,4 +1,4 @@
-{
+
   "name": "Balaton 1500m Figyelmeztető",
   "short_name": "SailGuard",
   "description": "Parttól mért 1500 m-es távolságot figyelő GPS-alapú vészjelző a Balatonra.",
@@ -15,4 +15,4 @@
       "purpose": "any maskable"
     }
   ]
-}
+
