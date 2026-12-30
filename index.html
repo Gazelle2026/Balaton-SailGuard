@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Balaton 1500m Figyelmeztető (v3)</title>
+  <link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#0b1320" />
+<link rel="icon" type="image/jpeg" href="Screenshot_20261230-141151-2.jpg" />
   <style>
     :root {
       --bg: #0b1320; --card: #132033; --card-2: #182840; --text: #eef4fb;
@@ -202,6 +205,11 @@ if (acc !== null && acc > maxAcc) {
       el("basinVal").textContent = btn.dataset.basin;
       document.querySelectorAll(".basin-btn").forEach((b) => b.classList.toggle("active", b === btn));
     }));
+    if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+     } 
   </script>
 </body>
 </html>
