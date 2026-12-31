@@ -1,9 +1,10 @@
-const CACHE = "sailguard-v3.1";
+const CACHE = "sailguard-v3.2";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./Screenshot_20261230-141151-2.jpg"
+  "./icon-192.png"
+  "./icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {
@@ -22,6 +23,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
+    return
       Promise.all(
         keys
           .filter((key) => key !== CACHE)
