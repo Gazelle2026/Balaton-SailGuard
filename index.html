@@ -258,7 +258,7 @@ if (shoreMarker) { map.removeLayer(shoreMarker); shoreMarker = null; }
     }));
     if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+    navigator.serviceWorker.register("./sw.js").catch((err) =>console.error("SW hiba:",err));
     });
      } 
    </script>
