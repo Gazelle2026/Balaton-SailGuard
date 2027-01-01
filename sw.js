@@ -1,7 +1,6 @@
-const CACHE = "sailguard-v5";
+const CACHE = "sailguard-v6";
 const ASSETS = [
   "./",
-  "./balaton-coast.geojson",
   "./index.html",
   "./manifest.json",
   "./icon-192.png",
