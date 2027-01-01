@@ -124,20 +124,18 @@
       [17.630, 46.720], [17.580, 46.708], [17.530, 46.700], [17.480, 46.692], [17.440, 46.685],
       [17.395, 46.682], [17.360, 46.680], [17.315, 46.692], [17.290, 46.705], [17.260, 46.728], [17.245, 46.753]
     ];
-const map = L.map("map").setView([46.83, 17.73], 10);
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 18,
-    attribution: "&copy; OpenStreetMap"
-  }).addTo(map);
+const leafletMap = L.map("map").setView([46.83, 17.73], 10);
+window.leafletMap = leafletMap;
 
-  const coastLatLngs = shoreCoords.map(([lon, lat]) => [lat, lon]);
-  let coastLayer = L.polygon(coastLatLngs, {
-    color: "#38bdf8",
-    weight: 2,
-    fillColor: "#0ea5e9",
-    fillOpacity: 0.22,
-    smoothFactor: 0.5
-  }).addTo(map);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom: 18,
+  attribution: "&copy; OpenStreetMap"
+}).addTo(leafletMap);
+
+const coastLatLngs = shoreCoords.map(([lon, lat]) => [lat, lon]);
+let coastLayer = L.polygon(coastLatLngs, {
+  color: "#38bdf8"
+}).addTo(leafletMap);
   map.fitBounds(coastLayer.getBounds(), { padding: [16, 16] });
 
   fetch("./balaton-coast.geojson")
