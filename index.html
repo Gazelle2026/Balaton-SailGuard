@@ -136,17 +136,17 @@ const coastLatLngs = shoreCoords.map(([lon, lat]) => [lat, lon]);
 let coastLayer = L.polygon(coastLatLngs, {
   color: "#38bdf8"
 }).addTo(leafletMap);
-  map.fitBounds(coastLayer.getBounds(), { padding: [16, 16] });
+  leafletMap.fitBounds(coastLayer.getBounds(), { padding: [16, 16] });
 
   fetch("./balaton-coast.geojson")
     .then((r) => (r.ok ? r.json() : Promise.reject()))
     .then((geojson) => {
-      map.removeLayer(coastLayer);
+      leafletMap.removeLayer(coastLayer);
       coastLayer = L.geoJSON(geojson, {
         smoothFactor: 0.5,
         style: { color: "#38bdf8", weight: 2, fillColor: "#0ea5e9", fillOpacity: 0.22 }
-      }).addTo(map);
-      map.fitBounds(coastLayer.getBounds(), { padding: [16, 16] });
+      }).addTo(leafletMap);
+      leafletMap.fitBounds(coastLayer.getBounds(), { padding: [16, 16] });
     })
     .catch(() => {});
 
