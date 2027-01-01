@@ -28,8 +28,8 @@ self.addEventListener("activate", (event) => {
         keys
           .filter((key) => key !== CACHE)
           .map((key) => caches.delete(key))
-      )
-   }
+      );
+   })
   );
   self.clients.claim();
 });
