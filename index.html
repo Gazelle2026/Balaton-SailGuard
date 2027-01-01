@@ -217,8 +217,8 @@ if (acc !== null && acc > maxAcc) {
   el("statusCard").classList.remove("warn", "danger");
   el("statusText").textContent = `Gyenge GPS-pontosság (${Math.round(acc)} m > ${maxAcc} m) – riasztás szünetel`;
   el("errBox").textContent = "A mérés túl pontatlan (pl. IP/beltéri pozíció), ezért nem frissült a határriasztás.";
-  if (distPolyline) { map.removeLayer(distPolyline); distPolyline = null; }
-if (shoreMarker) { map.removeLayer(shoreMarker); shoreMarker = null; }
+  if (distPolyline) { leafletMap.removeLayer(distPolyline); distPolyline = null; }
+if (shoreMarker) { leafletMap.removeLayer(shoreMarker); shoreMarker = null; }
   return;
 }
       recentDists.push(nearest.dist); if (recentDists.length > 3) recentDists.shift();
@@ -232,7 +232,7 @@ if (shoreMarker) { map.removeLayer(shoreMarker); shoreMarker = null; }
       if (alarmActive) { card.classList.add("danger"); el("statusText").textContent = `RIASZTÁS: Túllépted a ${limit} m-es határt! (${lat.toFixed(4)}, ${lon.toFixed(4)})`; beep(); }
       else if (smoothDist > limit * 0.8) { card.classList.add("warn"); el("statusText").textContent = `Közel a határhoz (${lat.toFixed(4)}, ${lon.toFixed(4)})`; }
       else { el("statusText").textContent = `Biztonságos sávban (${lat.toFixed(4)}, ${lon.toFixed(4)})`; }
-      renderMapOverlay([lat, lon], [nearest.lat, nearest.lon]);
+      renderleafletMapOverlay([lat, lon], [nearest.lat, nearest.lon]);
     }
     function startGps() {
       el("errBox").textContent = "";
