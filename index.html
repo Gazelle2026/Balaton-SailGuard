@@ -119,12 +119,63 @@
       [17.630, 46.720], [17.580, 46.708], [17.530, 46.700], [17.480, 46.692], [17.440, 46.685],
       [17.395, 46.682], [17.360, 46.680], [17.315, 46.692], [17.290, 46.705], [17.260, 46.728], [17.245, 46.753]
     ];
-const minLon = 17.20, maxLon = 18.20, minLat = 46.66, maxLat = 47.12, svgW = 600, svgH = 220, padX = 35, padY = 25;
-    const toSvg = (lon, lat) => [
-      padX + ((lon - minLon) / (maxLon - minLon)) * (svgW - 2 * padX),
-      svgH - padY - ((lat - minLat) / (maxLat - minLat)) * (svgH - 2 * padY)
-    ];
-    el("lakePoly").setAttribute("points", shoreCoords.map(([lon, lat]) => toSvg(lon, lat).map((v) => v.toFixed(1)).join(",")).join(" "));
+const map = L.map("map").setView([46.83, 17.73], 10);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 18,
+    attribution: "&copy; OpenStreetMap"
+  }).addTo(map);
+
+  const coastLatLngs = shoreCoords.map(([lon, lat]) => [lat, lon]);
+  let coastLayer = L.polygon(coastLatLngs, {
+    color: "#38bdf8",
+    weight: 2,
+    fillColor: "#0ea5e9",
+    fillOpacity: 0.22,
+    smoothFactor: 0.5
+  }).addTo(map);
+  map.fitBounds(coastLayer.getBounds(), { padding: [16, 16] });
+
+  fetch("./balaton-coast.geojson")
+    .then((r) => (r.ok ? r.json() : Promise.reject()))
+    .then((geojson) => {
+      map.removeLayer(coastLayer);
+      coastLayer = L.geoJSON(geojson, {
+        smoothFactor: 0.5,
+        style: { color: "#38bdf8", weight: 2, fillColor: "#0ea5e9", fillOpacity: 0.22 }
+      }).addTo(map);
+      map.fitBounds(coastLayer.getBounds(), { padding: [16, 16] });
+    })
+    .catch(() => {});
+
+  let boatMarker = null;
+  let shoreMarker = null;
+  let distPolyline = null;
+
+  function renderMapOverlay(boatLatLng, shoreLatLng) {
+    if (!boatMarker) {
+      boatMarker = L.circleMarker(boatLatLng, {
+        radius: 6, color: "#0b1320", weight: 2, fillColor: "#ffffff", fillOpacity: 1
+      }).addTo(map);
+    } else {
+      boatMarker.setLatLng(boatLatLng);
+    }
+
+    if (shoreLatLng) {
+      if (!shoreMarker) {
+        shoreMarker = L.circleMarker(shoreLatLng, {
+          radius: 4, color: "#f59e0b", weight: 2, fillColor: "#f59e0b", fillOpacity: 1
+        }).addTo(map);
+      } else {
+        shoreMarker.setLatLng(shoreLatLng);
+      }
+      const pts = [boatLatLng, shoreLatLng];
+      if (!distPolyline) {
+        distPolyline = L.polyline(pts, { color: "#f59e0b", weight: 2, dashArray: "4 3" }).addTo(map);
+      } else {
+        distPolyline.setLatLngs(pts);
+      }
+    }
+  }
 
     function closestPointOnShore(lat, lon) {
       const R = 6371000, cosLat = Math.cos((lat * Math.PI) / 180);
@@ -163,8 +214,8 @@ if (acc !== null && acc > maxAcc) {
   el("statusCard").classList.remove("warn", "danger");
   el("statusText").textContent = `Gyenge GPS-pontosság (${Math.round(acc)} m > ${maxAcc} m) – riasztás szünetel`;
   el("errBox").textContent = "A mérés túl pontatlan (pl. IP/beltéri pozíció), ezért nem frissült a határriasztás.";
-  el("distLine")?.setAttribute("visibility", "hidden");
-  el("shoreDot")?.setAttribute("visibility", "hidden");
+  if (distPolyline) { map.removeLayer(distPolyline); distPolyline = null; }
+if (shoreMarker) { map.removeLayer(shoreMarker); shoreMarker = null; }
   return;
 }
       recentDists.push(nearest.dist); if (recentDists.length > 3) recentDists.shift();
@@ -178,11 +229,7 @@ if (acc !== null && acc > maxAcc) {
       if (alarmActive) { card.classList.add("danger"); el("statusText").textContent = `RIASZTÁS: Túllépted a ${limit} m-es határt! (${lat.toFixed(4)}, ${lon.toFixed(4)})`; beep(); }
       else if (smoothDist > limit * 0.8) { card.classList.add("warn"); el("statusText").textContent = `Közel a határhoz (${lat.toFixed(4)}, ${lon.toFixed(4)})`; }
       else { el("statusText").textContent = `Biztonságos sávban (${lat.toFixed(4)}, ${lon.toFixed(4)})`; }
-      const [bx, by] = toSvg(lon, lat), [sx, sy] = toSvg(nearest.lon, nearest.lat);
-      el("boatDot").setAttribute("cx", bx.toFixed(1)); el("boatDot").setAttribute("cy", by.toFixed(1));
-      el("shoreDot").setAttribute("cx", sx.toFixed(1)); el("shoreDot").setAttribute("cy", sy.toFixed(1)); el("shoreDot").setAttribute("visibility", "visible");
-      el("distLine").setAttribute("x1", bx.toFixed(1)); el("distLine").setAttribute("y1", by.toFixed(1));
-      el("distLine").setAttribute("x2", sx.toFixed(1)); el("distLine").setAttribute("y2", sy.toFixed(1)); el("distLine").setAttribute("visibility", "visible");
+      renderMapOverlay([lat, lon], [nearest.lat, nearest.lon]);
     }
     function startGps() {
       el("errBox").textContent = "";
