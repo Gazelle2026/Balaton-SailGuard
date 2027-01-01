@@ -232,7 +232,7 @@ if (shoreMarker) { leafletMap.removeLayer(shoreMarker); shoreMarker = null; }
       if (alarmActive) { card.classList.add("danger"); el("statusText").textContent = `RIASZTÁS: Túllépted a ${limit} m-es határt! (${lat.toFixed(4)}, ${lon.toFixed(4)})`; beep(); }
       else if (smoothDist > limit * 0.8) { card.classList.add("warn"); el("statusText").textContent = `Közel a határhoz (${lat.toFixed(4)}, ${lon.toFixed(4)})`; }
       else { el("statusText").textContent = `Biztonságos sávban (${lat.toFixed(4)}, ${lon.toFixed(4)})`; }
-      renderleafletMapOverlay([lat, lon], [nearest.lat, nearest.lon]);
+      renderMapOverlay([lat, lon], [nearest.lat, nearest.lon]);
     }
     function startGps() {
       el("errBox").textContent = "";
