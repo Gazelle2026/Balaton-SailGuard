@@ -4,7 +4,7 @@ const ASSETS = [
   "./balaton-coast.geojson",
   "./index.html",
   "./manifest.json",
-  "./icon-192.png"
+  "./icon-192.png",
   "./icon-512.png"
 ];
 
