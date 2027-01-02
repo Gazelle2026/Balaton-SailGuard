@@ -137,23 +137,50 @@ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
   attribution: "&copy; OpenStreetMap"
 }).addTo(leafletMap);
 
-const coastLatLngs = shoreCoords.map(([lon, lat]) => [lat, lon]);
+let coastLatLngs = shoreCoords.map(([lon, lat]) => [lat, lon]);
 let coastLayer = L.polygon(coastLatLngs, {
   color: "#38bdf8"
 }).addTo(leafletMap);
   leafletMap.fitBounds(coastLayer.getBounds(), { padding: [16, 16] });
 
-  fetch("./balaton-coast.geojson")
-    .then((r) => (r.ok ? r.json() : Promise.reject()))
-    .then((geojson) => {
-      leafletMap.removeLayer(coastLayer);
-      coastLayer = L.geoJSON(geojson, {
-        smoothFactor: 0.5,
-        style: { color: "#38bdf8", weight: 2, fillColor: "#0ea5e9", fillOpacity: 0.22 }
-      }).addTo(leafletMap);
-      leafletMap.fitBounds(coastLayer.getBounds(), { padding: [16, 16] });
-    })
-    .catch(() => {});
+  fetch("./coast.geojson")
+  .then((r) => (r.ok ? r.json() : Promise.reject()))
+  .then((geojson) => {
+    const nextLatLngs = [];
+    const pushRing = (ring) => {
+      for (const pt of ring || []) {
+        if (Array.isArray(pt) && pt.length >= 2) {
+          nextLatLngs.push([pt[1], pt[0]]);
+        }
+      }
+    };
+    for (const f of geojson.features || []) {
+      const geom = f && f.geometry;
+      if (!geom) continue;
+      if (geom.type === "Polygon") {
+        (geom.coordinates || []).forEach(pushRing);
+      } else if (geom.type === "MultiPolygon") {
+        (geom.coordinates || []).forEach((poly) => (poly || []).forEach(pushRing));
+      } else if (geom.type === "LineString") {
+        pushRing(geom.coordinates);
+      } else if (geom.type === "MultiLineString") {
+        (geom.coordinates || []).forEach(pushRing);
+      }
+    }
+    if (nextLatLngs.length > 0) {
+      coastLatLngs = nextLatLngs;
+    }
+
+    leafletMap.removeLayer(coastLayer);
+    coastLayer = L.geoJSON(geojson, {
+      smoothFactor: 0.5,
+      style: { color: "#38bdf8", weight: 2, fillColor: "#0ea5e9", fillOpacity: 0.22 }
+    }).addTo(leafletMap);
+    leafletMap.fitBounds(coastLayer.getBounds(), { padding: [16, 16] });
+  })
+  .catch(() => {});
+
+   
 
   let boatMarker = null;
   let shoreMarker = null;
