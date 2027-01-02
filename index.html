@@ -270,7 +270,7 @@ if (shoreMarker) { leafletMap.removeLayer(shoreMarker); shoreMarker = null; }
       el("distVal").textContent = smoothDist; el("basinVal").textContent = basin;
       el("accVal").textContent = acc !== null ? Math.round(acc) : "kézi"; el("errBox").textContent = "";
       document.querySelectorAll(".basin-btn").forEach((b) => b.classList.toggle("active", b.dataset.basin === basin));
-      if (smoothDist > limit) alarmActive = true; else if (smoothDist < limit - hyst) alarmActive = false;
+      if (smoothDist < limit) alarmActive = true; else if (smoothDist > limit + hyst) alarmActive = false;
       const card = el("statusCard"); card.classList.remove("warn", "danger");
      const stormLevel = Number(window.stormLevel ?? 0); // 0: nincs, 1: elsőfok, 2: másodfok
 const warnMargin = 100;
