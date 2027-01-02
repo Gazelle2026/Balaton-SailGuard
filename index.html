@@ -270,11 +270,12 @@ if (shoreMarker) { leafletMap.removeLayer(shoreMarker); shoreMarker = null; }
       el("distVal").textContent = smoothDist; el("basinVal").textContent = basin;
       el("accVal").textContent = acc !== null ? Math.round(acc) : "kézi"; el("errBox").textContent = "";
       document.querySelectorAll(".basin-btn").forEach((b) => b.classList.toggle("active", b.dataset.basin === basin));
-      if (stormLevel === 0) alarmActive = smoothDist > 1450;
+      const stormLevel = Number(window.stormLevel ?? 0); // 0: nincs, 1: elsőfok, 2: másodfok
+     if (stormLevel === 0) alarmActive = smoothDist > 1450;
 else if (smoothDist < limit) alarmActive = true;
 else if (smoothDist > limit + hyst) alarmActive = false;
       const card = el("statusCard"); card.classList.remove("warn", "danger");
-     const stormLevel = Number(window.stormLevel ?? 0); // 0: nincs, 1: elsőfok, 2: másodfok
+     
 const warnMargin = 100;
 
 let boatState = "ok";
@@ -286,7 +287,6 @@ if (stormLevel >= 2) {
  } else {
     const targetDist = stormLevel === 1 ? 500 : 1450;
     const levelLabel = stormLevel === 1 ? "elsőfokú viharjelzés" : "viharjelzés nélkül";
-
     const isAlarm = stormLevel === 0
       ? smoothDist > targetDist
       : smoothDist <= targetDist;
@@ -294,10 +294,10 @@ if (stormLevel >= 2) {
     if (isAlarm) {
       boatState = "danger";
       card.classList.add("danger");
-      el("statusText").textContent = stormLevel === 0
+      el("statusText").textContent =  === 0
         ? `RIASZTÁS: 1450 m fölött (${levelLabel}, ${Math.round(smoothDist)} m)`
         : `RIASZTÁS: ${targetDist} m-es határ alatt (${levelLabel}, ${Math.round(smoothDist)} m)`;
-    } else if (stormLevel !== 0 && smoothDist <= targetDist + warnMargin) {
+    } else if ( !== 0 && smoothDist <= targetDist + warnMargin) {
       boatState = "warn";
       card.classList.add("warn");
       el("statusText").textContent = `Előriasztás: ${warnMargin} m-en belül a ${targetDist} m-es sávhoz (${levelLabel}, ${Math.round(smoothDist)} m)`;
