@@ -217,14 +217,24 @@ if (nextShoreCoords.length > 0) shoreCoords = nextShoreCoords;
       const R = 6371000, cosLat = Math.cos((lat * Math.PI) / 180);
       const toXY = (lo, la) => [((lo - lon) * Math.PI) / 180 * R * cosLat, ((la - lat) * Math.PI) / 180 * R];
       let bestDist = Infinity, bestLon = shoreCoords[0][0], bestLat = shoreCoords[0][1];
+
       for (let i = 0; i < shoreCoords.length - 1; i++) {
-        const [lon1, lat1] = shoreCoords[i], [lon2, lat2] = shoreCoords[i + 1];
-        const [x1, y1] = toXY(lon1, lat1), [x2, y2] = toXY(lon2, lat2);
-        const dx = x2 - x1, dy = y2 - y1, lenSq = dx * dx + dy * dy;
-        const t = Math.max(0, Math.min(1, lenSq === 0 ? 0 : -(x1 * dx + y1 * dy) / lenSq));
-        const d = Math.hypot(x1 + t * dx, y1 + t * dy);
-        if (d < bestDist) { bestDist = d; bestLon = lon1 + t * (lon2 - lon1); bestLat = lat1 + t * (lat2 - lat1); }
-      }
+  const p1 = shoreCoords[i];
+  const p2 = shoreCoords[i + 1];
+  if (!p1 || !p2) continue;
+  const [lon1, lat1] = p1;
+  const [lon2, lat2] = p2;
+        
+       const [x1, y1] = toXY(lon1, lat1), [x2, y2] = toXY(lon2, lat2);
+    const dx = x2 - x1, dy = y2 - y1, lenSq = dx * dx + dy * dy;
+    const t = Math.max(0, Math.min(1, lenSq === 0 ? 0 : -((x1 * dx + y1 * dy) / lenSq)));
+    const d = Math.hypot(x1 + t * dx, y1 + t * dy);
+    if (d < bestDist) {
+      bestDist = d;
+      bestLon = lon1 + t * (lon2 - lon1);
+      bestLat = lat1 + t * (lat2 - lat1);
+    }
+  }
       return { dist: bestDist, lon: bestLon, lat: bestLat };
     }
     const detectBasin = (lon) => (lon < 17.55 ? "Nyugati" : lon < 17.90 ? "Középső" : "Keleti");
