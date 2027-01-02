@@ -1,4 +1,4 @@
-const CACHE = "sailguard-v8";
+const CACHE = "sailguard-v9";
 const ASSETS = [
   "./",
   "./index.html",
