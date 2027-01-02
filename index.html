@@ -153,10 +153,10 @@ let coastLayer = L.polygon(coastLatLngs, {
         if (Array.isArray(pt) && pt.length >= 2) {
           nextLatLngs.push([pt[1], pt[0]]);
           nextShoreCoords.push([pt[0], pt[1]]);
-          nextShoreCoords.push(null);
         }
-      }
-    };
+  }
+  nextShoreCoords.push(null);
+};  
     for (const f of geojson.features || []) {
       const geom = f && f.geometry;
       if (!geom) continue;
