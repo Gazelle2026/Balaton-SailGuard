@@ -126,7 +126,12 @@
     ];
 const leafletMap = L.map("map").setView([46.83, 17.73], 10);
 window.leafletMap = leafletMap;
-
+window.leafletMap = leafletMap;
+if (!leafletMap.getPane("boatPane")) {
+  leafletMap.createPane("boatPane");
+  leafletMap.getPane("boatPane").style.zIndex = 650;
+  leafletMap.getPane("boatPane").style.pointerEvents = "none";
+}
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 18,
   attribution: "&copy; OpenStreetMap"
@@ -229,10 +234,34 @@ if (shoreMarker) { leafletMap.removeLayer(shoreMarker); shoreMarker = null; }
       document.querySelectorAll(".basin-btn").forEach((b) => b.classList.toggle("active", b.dataset.basin === basin));
       if (smoothDist > limit) alarmActive = true; else if (smoothDist < limit - hyst) alarmActive = false;
       const card = el("statusCard"); card.classList.remove("warn", "danger");
-      if (alarmActive) { card.classList.add("danger"); el("statusText").textContent = `RIASZTÁS: Túllépted a ${limit} m-es határt! (${lat.toFixed(4)}, ${lon.toFixed(4)})`; beep(); }
-      else if (smoothDist > limit * 0.8) { card.classList.add("warn"); el("statusText").textContent = `Közel a határhoz (${lat.toFixed(4)}, ${lon.toFixed(4)})`; }
-      else { el("statusText").textContent = `Biztonságos sávban (${lat.toFixed(4)}, ${lon.toFixed(4)})`; }
-      renderMapOverlay([lat, lon], [nearest.lat, nearest.lon]);
+     const stormLevel = Number(window.stormLevel ?? 0); // 0: nincs, 1: elsőfok, 2: másodfok
+const warnMargin = 100;
+
+let boatState = "ok";
+
+if (stormLevel >= 2) {
+  boatState = "danger";
+  card.classList.add("danger");
+  el("statusText").textContent = `RIASZTÁS: Másodfokú viharjelzés! Azonnali partra tartás (${Math.round(smoothDist)} m)`;
+} else {
+  const targetDist = stormLevel === 1 ? 500 : 1500;
+  const levelLabel = stormLevel === 1 ? "elsőfokú viharjelzés" : "viharjelzés nélkül";
+
+  if (smoothDist <= targetDist) {
+    boatState = "danger";
+    card.classList.add("danger");
+    el("statusText").textContent = `RIASZTÁS: ${targetDist} m-es határ alatt (${levelLabel}, ${Math.round(smoothDist)} m)`;
+  } else if (smoothDist <= targetDist + warnMargin) {
+    boatState = "warn";
+    card.classList.add("warn");
+    el("statusText").textContent = `Előriasztás: ${warnMargin} m-en belül a ${targetDist} m-es sávhoz (${levelLabel}, ${Math.round(smoothDist)} m)`;
+  } else {
+    el("statusText").textContent = `Biztonságos sávban (${levelLabel}, ${lat.toFixed(4)}, ${lon.toFixed(4)})`;
+  }
+}
+}
+renderMapOverlay([lat, lon], [nearest.lat, nearest.lon]);
+updateBoatMarker(lat, lon, boatState);
     }
     function startGps() {
       el("errBox").textContent = "";
