@@ -294,10 +294,10 @@ if (stormLevel >= 2) {
     if (isAlarm) {
       boatState = "danger";
       card.classList.add("danger");
-      el("statusText").textContent =  === 0
+      el("statusText").textContent =stormLevel  === 0
         ? `RIASZTÁS: 1450 m fölött (${levelLabel}, ${Math.round(smoothDist)} m)`
         : `RIASZTÁS: ${targetDist} m-es határ alatt (${levelLabel}, ${Math.round(smoothDist)} m)`;
-    } else if ( !== 0 && smoothDist <= targetDist + warnMargin) {
+    } else if (stormLevel !== 0 && smoothDist <= targetDist + warnMargin) {
       boatState = "warn";
       card.classList.add("warn");
       el("statusText").textContent = `Előriasztás: ${warnMargin} m-en belül a ${targetDist} m-es sávhoz (${levelLabel}, ${Math.round(smoothDist)} m)`;
